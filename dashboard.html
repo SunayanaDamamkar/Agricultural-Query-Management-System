@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>KrishiSahay Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>🌾 Farmer Dashboard</h1>
+
+<!-- Farmer Info -->
+<div class="card">
+    <h2>👤 Farmer Profile</h2>
+    <p>Name: <span id="farmerName">Sunayana</span></p>
+    <p>Language: Hindi</p>
+</div>
+
+<!-- Query History -->
+<div class="card">
+    <h2>📜 Query History</h2>
+    <button onclick="loadHistory()">Load History</button>
+    <div id="history"></div>
+</div>
+
+<!-- Profit Calculator -->
+<div class="card">
+    <h2>💰 Profit Calculator</h2>
+    <input type="number" id="yield" placeholder="Yield (quintal)">
+    <input type="number" id="price" placeholder="Price per quintal">
+    <input type="number" id="cost" placeholder="Total Input Cost">
+    <button onclick="calculateProfit()">Calculate</button>
+    <p id="profitResult"></p>
+</div>
+
+<!-- Mandi Price Viewer -->
+<div class="card">
+    <h2>📊 Mandi Price</h2>
+    <input type="text" id="cropName" placeholder="Enter Crop Name">
+    <button onclick="getMandiPrice()">Check Price</button>
+    <p id="mandiResult"></p>
+</div>
+
+<!-- Crop Rotation Planner -->
+<div class="card">
+    <h2>🌾 Smart Crop Rotation Planner</h2>
+    <input type="text" id="currentCrop" placeholder="Current Crop">
+    <button onclick="suggestRotation()">Suggest Next Crop</button>
+    <p id="rotationResult"></p>
+</div>
+
+<!-- Emergency Alert -->
+<div class="card">
+    <h2>🚨 Emergency Crop Alert</h2>
+    <button onclick="emergencyAlert()">Get Immediate Advisory</button>
+    <p id="alertResult"></p>
+</div>
+
+<!-- Community Forum -->
+<div class="card">
+    <h2>👨‍🌾 Farmer Community Forum</h2>
+    <textarea id="forumPost" placeholder="Share your experience..."></textarea>
+    <button onclick="postForum()">Post</button>
+    <p id="forumStatus"></p>
+</div>
+
+<a href="index.html">
+    <button>⬅ Back to Assistant</button>
+</a>
+
+<script>
+
+// Load Query History
+function loadHistory() {
+    fetch("http://127.0.0.1:8000/history/1")
+    .then(res => res.json())
+    .then(data => {
+        let historyDiv = document.getElementById("history");
+        historyDiv.innerHTML = "";
+        data.forEach(item => {
+            historyDiv.innerHTML += 
+            "<p><b>Q:</b> " + item.query_text +
+            "<br><b>A:</b> " + item.response + "</p><hr>";
+        });
+    })
+    .catch(() => {
+        document.getElementById("history").innerText =
+        "History not available.";
+    });
+}
+
+// Profit Calculator
+function calculateProfit() {
+    let yieldVal = parseFloat(document.getElementById("yield").value);
+    let price = parseFloat(document.getElementById("price").value);
+    let cost = parseFloat(document.getElementById("cost").value);
+
+    let profit = (yieldVal * price) - cost;
+
+    document.getElementById("profitResult").innerText =
+    "Estimated Profit: ₹" + profit;
+}
+
+// Mandi Price
+function getMandiPrice() {
+    let crop = document.getElementById("cropName").value;
+
+    fetch("http://127.0.0.1:8000/mandi-price/" + crop)
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("mandiResult").innerText =
+        "Current Price: " + data.price;
+    });
+}
+
+// Crop Rotation Suggestion (Simple Rule-Based)
+function suggestRotation() {
+    let crop = document.getElementById("currentCrop").value.toLowerCase();
+    let suggestion = "";
+
+    if (crop === "wheat") suggestion = "Grow pulses next season.";
+    else if (crop === "rice") suggestion = "Grow mustard or vegetables.";
+    else suggestion = "Rotate with leguminous crops.";
+
+    document.getElementById("rotationResult").innerText =
+    "Suggested Next Crop: " + suggestion;
+}
+
+// Emergency Alert (AI Advisory)
+function emergencyAlert() {
+    fetch("http://127.0.0.1:8000/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: "Emergency crop protection advice" })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("alertResult").innerText =
+        data.response;
+    });
+}
+
+// Post Forum
+function postForum() {
+    let content = document.getElementById("forumPost").value;
+
+    fetch("http://127.0.0.1:8000/forum", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ farmer_id: 1, content: content })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("forumStatus").innerText =
+        "Posted successfully!";
+    });
+}
+
+</script>
+
+<style>
+.card {
+    background: #ffffff;
+    padding: 15px;
+    margin: 15px;
+    border-radius: 10px;
+    box-shadow: 0px 0px 10px #ccc;
+}
+input, textarea {
+    width: 90%;
+    padding: 8px;
+    margin: 5px;
+}
+</style>
+
+</body>
+</html>
