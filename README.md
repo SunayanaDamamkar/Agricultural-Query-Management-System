@@ -14,8 +14,8 @@ and image based inputs.The is a functionality to upload an image for crop diseas
 the user can have option of choosing the language to communicate. We included Hindi,Marathi,Telugu,English as the languages for
 communicating in our app.
 ## Tech Stack
-Frontend: React
-Backend: FastAPI
-Database: PostgreSQL and vector search
-Vector database: FAISS
+Frontend: React,
+Backend: FastAPI,
+Database: PostgreSQL and vector search,
+Vector database: FAISS,
 LLM API: OpenAI integrated with Retrieval-Augmented Generation(RAG) pipeline
